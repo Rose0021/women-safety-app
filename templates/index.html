@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Women Safety App</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        .sos-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+        }
+
+        .sos-btn {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle, #ff4e50, #b31217);
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.8);
+            transition: 0.3s;
+            animation: pulse 1.5s infinite;
+        }
+
+        .sos-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .sos-btn:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 30px rgba(255, 0, 0, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 0, 0, 0);
+            }
+        }
+
+        .action-buttons {
+            text-align: center;
+        }
+
+        .action-buttons button {
+            margin: 10px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align:center;">🚺 Women Safety App</h1>
+
+    <!-- 🔴 BIG SOS BUTTON -->
+    <div class="sos-container">
+        <button class="sos-btn" onclick="sendAlert()">SOS</button>
+    </div>
+
+    <!-- 🔹 OTHER BUTTONS -->
+    <div class="action-buttons">
+        <button onclick="sendLocation()">📍 Send Location</button>
+        <button onclick="sendWhatsApp()">💬 WhatsApp</button>
+        <button onclick="sendSMS()">📩 SMS</button>
+    </div>
+
+    <p id="msg" style="color:red; font-weight:bold; text-align:center;"></p>
+</div>
+
+<script>
+function sendAlert() {
+    document.getElementById("msg").innerText = "Sending alert...";
+
+    fetch('/send_alert', {method:'POST'})
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("msg").innerText = data;
+    });
+}
+
+function sendLocation() {
+    if (!navigator.geolocation) {
+        document.getElementById("msg").innerText = "Geolocation not supported!";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            let lat = position.coords.latitude;
+            let lon = position.coords.longitude;
+
+            fetch('/send_location', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({latitude: lat, longitude: lon})
+            })
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("msg").innerText = data;
+            });
+        },
+        function(error) {
+            document.getElementById("msg").innerText = "Location access denied!";
+        }
+    );
+}
+
+function sendSMS() {
+    fetch('/send_sms', {method:'POST'})
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("msg").innerText = data;
+    });
+}
+
+function sendWhatsApp() {
+    if (!navigator.geolocation) {
+        document.getElementById("msg").innerText = "Geolocation not supported!";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            let lat = position.coords.latitude;
+            let lon = position.coords.longitude;
+
+            let phone = "917204807030";
+
+            // ✅ FIXED STRING (use backticks ` `)
+            let message = `🚨 EMERGENCY! I need help! Location: https://maps.google.com/?q=${lat},${lon}`;
+
+            let url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+
+            window.open(url, "_blank");
+        },
+        function(error) {
+            document.getElementById("msg").innerText = "Location access denied!";
+        }
+    );
+}
+</script>
+
+</body>
+</html>
